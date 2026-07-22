@@ -1,0 +1,217 @@
+// Prisma schema for the Bilingual Nonprofit Organization platform
+// Backend uses Prisma + SQLite (adapted from the Firebase-based spec)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Program {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descEn      String
+  descBn      String
+  icon        String   @default("Heart")
+  image       String?
+  category    String   @default("general")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Cause {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descEn      String
+  descBn      String
+  image       String?
+  category    String   @default("general")
+  raised      Float    @default(0)
+  goal        Float    @default(0)
+  daysLeft    Int      @default(30)
+  featured    Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Event {
+  id           String   @id @default(cuid())
+  titleEn      String
+  titleBn      String
+  descEn       String
+  descBn       String
+  location     String
+  eventDate    DateTime
+  image        String?
+  category     String   @default("general")
+  isPast       Boolean  @default(false)
+  registrations EventRegistration[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model EventRegistration {
+  id        String   @id @default(cuid())
+  eventId   String
+  name      String
+  email     String
+  phone     String
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  excerptEn   String
+  excerptBn   String
+  contentEn   String
+  contentBn   String
+  authorName  String   @default("Admin")
+  category    String   @default("general")
+  coverImage  String?
+  status      String   @default("published") // published | pending
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  comments    Comment[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  name      String
+  email     String
+  body      String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model GalleryItem {
+  id        String   @id @default(cuid())
+  titleEn   String
+  titleBn   String
+  imageUrl  String
+  category  String   @default("general")
+  createdAt DateTime @default(now())
+}
+
+model Member {
+  id              String   @id @default(cuid())
+  memberId        String?  // auto generated on approval (e.g. NGO-2024-0001)
+  name            String
+  fatherName      String?
+  motherName      String?
+  dob             String?
+  nid             String?
+  phone           String
+  email           String
+  address         String?
+  education       String?
+  occupation      String?
+  photo           String?
+  bloodGroup      String?
+  emergencyContact String?
+  status          String   @default("pending") // pending | approved | rejected
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Volunteer {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  skills    String?
+  bio       String?
+  photo     String?
+  area      String?
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Donation {
+  id         String   @id @default(cuid())
+  donorName  String
+  email      String
+  phone      String
+  amount     Float
+  message    String?
+  method     String   @default("sslcommerz")
+  txnId      String?  // generated receipt/transaction id
+  status     String   @default("success") // success | pending | failed
+  createdAt  DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Adviser {
+  id          String   @id @default(cuid())
+  nameEn      String
+  nameBn      String
+  designationEn String
+  designationBn String
+  photo       String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model TeamMember {
+  id          String   @id @default(cuid())
+  nameEn      String
+  nameBn      String
+  roleEn      String
+  roleBn      String
+  photo       String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Stat {
+  id     String @id @default(cuid())
+  key    String @unique
+  labelEn String
+  labelBn String
+  value  Int
+  icon   String @default("Users")
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Policy {
+  id       String @id @default(cuid())
+  key      String @unique
+  contentEn String
+  contentBn String
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("super_admin") // super_admin | editor | moderator
+  createdAt DateTime @default(now())
+}
